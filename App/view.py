@@ -26,8 +26,8 @@ def load_data(control):
     """
     Carga los datos
     """
-    taxis = logic.load_data(control, 'taxis-small.csv')
-    return taxis
+    data = logic.load_data(control, 'taxis-small.csv', 'nyc-neighborhoods.csv')
+    return data
 
 
 def print_data(control, id):
