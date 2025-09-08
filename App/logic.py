@@ -16,19 +16,24 @@ def new_logic():
     Crea el catalogo para almacenar las estructuras de datos
     """
     catalog = {
-        "taxis": None
+        "taxis": None,
+        "neighborhoods": None
     }
     
     catalog['taxis'] = lt.new_list()
+    catalog['neighborhoods'] = lt.new_list()
     return catalog
 
 
 # Funciones para la carga de datos
 
-def load_data(catalog, filename):
+def load_data(catalog, filename_taxi, filename_n):
     """
     Carga los datos del reto
     """
+    return load_taxi(catalog, filename_taxi), load_neighborhoods(catalog, filename_n)
+
+def load_taxi(catalog, filename):
     filename = data_dir + filename
     input_file = csv.DictReader(open(filename, encoding='utf-8'))
     i = 0
@@ -37,6 +42,13 @@ def load_data(catalog, filename):
         lt.add_last(catalog['taxis'], line)
         i += 1
     return lt.size(catalog['taxis'])
+
+def load_neighborhoods(catalog, filename):
+    filename = data_dir + filename
+    input_file = csv.DictReader(open(filename, encoding='utf-8'))
+    for line in input_file:
+        lt.add_last(catalog['neighborhoods'], line)
+    return lt.size(catalog['neighborhoods'])
 
 # Funciones de consulta sobre el catálogo
 
