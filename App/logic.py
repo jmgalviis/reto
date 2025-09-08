@@ -31,8 +31,11 @@ def load_data(catalog, filename):
     """
     filename = data_dir + filename
     input_file = csv.DictReader(open(filename, encoding='utf-8'))
+    i = 0
     for line in input_file:
+        line['id'] = i
         lt.add_last(catalog['taxis'], line)
+        i += 1
     return lt.size(catalog['taxis'])
 
 # Funciones de consulta sobre el catálogo
@@ -41,8 +44,13 @@ def get_data(catalog, id):
     """
     Retorna un dato por su ID.
     """
-    #TODO: Consulta en las Llamar la función del modelo para obtener un dato
-    pass
+    taxis = catalog["taxis"]
+    
+    for i in range(taxis):
+        taxi = lt.get_element(taxis, i)
+        if taxi["id"] == id:
+            return taxi
+    return None
 
 
 def req_1(catalog):
