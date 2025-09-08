@@ -26,7 +26,7 @@ def load_data(control):
     """
     Carga los datos
     """
-    taxis = logic.load_data(control)
+    taxis = logic.load_data(control, 'taxis-small.csv')
     return taxis
 
 
@@ -41,8 +41,14 @@ def print_req_1(control):
     """
         Función que imprime la solución del Requerimiento 1 en consola
     """
-    # TODO: Imprimir el resultado del requerimiento 1
-    pass
+    print("Requerimiento 1  ---")
+    qt_pasajeros = input("Cantidad de pasajeros: ")
+    tiempo_t, info = logic.req_1(control, qt_pasajeros)
+    print(f"Trayectos hechos: {info[0]}; tiempo promedio por viaje: {info[1]}; " \
+            f"coste promedio por viaje: {info[2]}; distancia promedio por viaje: {info[3]}; promedio gastado en peajes: {info[4]}; " \
+              f"método de pago más utilizado: {info[5]}; promedio de propina dada: {info[6]}")
+    
+    print(f'Tiempo transcurrido: {tiempo_t} [ms]')
 
 
 def print_req_2(control):

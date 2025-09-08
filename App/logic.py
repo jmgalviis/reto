@@ -1,6 +1,7 @@
 import time
 import os
 import csv
+import math as m
 
 csv.field_size_limit(2147483647)
 
@@ -8,7 +9,7 @@ from DataStructures.List import array_list as lt
 from DataStructures.Stack import stack as st
 from DataStructures.Queue import queue as q
 
-data_dir = os.path.dirname(os.path.realpath('__file__')) + 'Challenge-1'
+data_dir = os.path.dirname(os.path.realpath('__file__')) + '/Data/Challenge-1/'
 
 def new_logic():
     """
@@ -51,13 +52,8 @@ def req_1(catalog, qt_pasajeros:str):
     start_time = get_time()
     
     taxis = catalog['taxis']
-    n_tray = 0
-    tiempo_prom = 0
-    coste_prom = 0
-    dist_prom = 0
-    peaje_prom = 0
-    met_pago = {}
-    propina_prom = 0
+    # inicializar variables
+    n_tray = 0; tiempo_prom = 0; coste_prom = 0; dist_prom = 0; peaje_prom = 0; metodos_de_pago = {}; propina_prom = 0
     for i in range(lt.size(taxis)):
         taxi = lt.get_element(taxis, i)
         if taxi['passenger_count'] == qt_pasajeros:
@@ -65,8 +61,17 @@ def req_1(catalog, qt_pasajeros:str):
             tiempo_prom += calc_time(taxi)
             coste_prom += calc_cost(taxi)
             dist_prom += calc_dist(taxi)
+            peaje_prom += calc_peaje(taxi)
+            propina_prom += calc_tip(taxi)
+            metodos_de_pago = add_method(taxi, metodos_de_pago)
             n_tray += 1
     tiempo_prom = round(tiempo_prom/n_tray, 2)
+    coste_prom = round(coste_prom/n_tray, 2)
+    dist_prom = round(dist_prom/n_tray, 2)
+    peaje_prom = round(peaje_prom/n_tray, 2)
+    propina_prom = round(propina_prom/n_tray, 2)
+    
+    met_pago = f"{max(metodos_de_pago)} - {str(metodos_de_pago[max(metodos_de_pago)])}"
     
     end_time = delta_time(start_time, get_time())
     
@@ -98,12 +103,41 @@ def HHMMSS_to_minutes(time:str):
 
 
 def calc_cost(taxi):
-    total_amount = taxi['total_amount']
+    total_amount = float(taxi['total_amount'])
     return total_amount
 
 
 def calc_dist(taxi):
-    pass
+    
+    lon_1 = m.radians(float(taxi['pickup_longitude']))
+    lat_1 = m.radians(float(taxi['pickup_latitude']))
+    lon_2 = m.radians(float(taxi['dropoff_longitude']))
+    lat_2 = m.radians(float(taxi['dropoff_latitude']))
+    
+    a = m.sin((lat_2 - lat_1)/2)**2 + m.cos(lat_1) * m.cos(lat_2) * m.sin((lon_2 - lon_1)/2)**2
+    c = 2 * m.asin(m.sqrt(a))
+    d = 3959 * c
+    return d
+
+
+def calc_peaje(taxi):
+    
+    peaje = float(taxi['tolls_amount'])
+    return peaje
+
+
+def add_method(taxi, methods):
+    method = taxi['payment_type']
+    if method not in methods:
+        methods[method] = 1
+    else:
+        methods[method] += 1
+    return methods
+
+
+def calc_tip(taxi):
+    tip = float(taxi['tip_amount'])
+    return tip
 
 
 def req_2(catalog):
