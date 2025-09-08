@@ -1,11 +1,26 @@
 import time
+import os
+import csv
+import math as m
+
+csv.field_size_limit(2147483647)
+
+from DataStructures.List import array_list as lt
+from DataStructures.Stack import stack as st
+from DataStructures.Queue import queue as q
+
+data_dir = os.path.dirname(os.path.realpath('__file__')) + '/Data/Challenge-1/'
 
 def new_logic():
     """
     Crea el catalogo para almacenar las estructuras de datos
     """
-    #TODO: Llama a las funciónes de creación de las estructuras de datos
-    pass
+    catalog = {
+        "taxis": None
+    }
+    
+    catalog['taxis'] = lt.new_list()
+    return catalog
 
 
 # Funciones para la carga de datos
@@ -14,8 +29,11 @@ def load_data(catalog, filename):
     """
     Carga los datos del reto
     """
-    # TODO: Realizar la carga de datos
-    pass
+    filename = data_dir + filename
+    input_file = csv.DictReader(open(filename, encoding='utf-8'))
+    for line in input_file:
+        lt.add_last(catalog['taxis'], line)
+    return lt.size(catalog['taxis'])
 
 # Funciones de consulta sobre el catálogo
 
