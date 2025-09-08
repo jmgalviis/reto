@@ -77,7 +77,7 @@ def req_1(catalog, qt_pasajeros:str):
     
     return end_time, (n_tray, tiempo_prom, coste_prom, dist_prom, peaje_prom, met_pago, propina_prom)
 
-    
+# aux req_1
 def calc_time(taxi):
     time_1 = str(taxi['pickup_datetime'])
     time_2 = str(taxi['dropoff_datetime'])
@@ -138,7 +138,7 @@ def add_method(taxi, methods):
 def calc_tip(taxi):
     tip = float(taxi['tip_amount'])
     return tip
-
+# fin aux req_1
 
 def req_2(catalog):
     """
