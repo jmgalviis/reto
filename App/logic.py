@@ -73,12 +73,76 @@ def req_1(catalog):
     pass
 
 
-def req_2(catalog):
+def req_2(catalog, payment_type):
     """
     Retorna el resultado del requerimiento 2
     """
     # TODO: Modificar el requerimiento 2
-    pass
+    
+    #guardo mi tiempo incial
+    tiempo_inicial = get_time()
+    
+    #inicializamos variables
+    num_trayectos = 0
+    suma_duracion = 0
+    suma_distancia = 0
+    suma_costo = 0
+    suma_peajes = 0
+    suma_propinas = 0
+    conteo_pasajeros = {}
+    conteo_fechas = {}
+
+    for viaje in catalog['taxis']:
+        
+        if viaje['payment_type'] != payment_type: #que es payment type?
+            continue
+       
+        num_trayectos += 1
+            
+        segundos = viaje['dropoff_datetime'] - viaje['pickup_datetime']
+        minutos = segundos/60
+        suma_duracion += minutos    #posible error
+            
+        suma_distancia += viaje['trip_distance']
+            
+        suma_costo += viaje['total_amount']
+            
+        suma_peajes += viaje['tolls_amount']
+            
+        suma_propinas += viaje['tip_amount']
+            
+        p = viaje['passenger_count']
+        if p in conteo_pasajeros:
+            conteo_pasajeros[p] += 1
+        else:
+            conteo_pasajeros[p] = 1
+                
+        fecha = viaje['dropoff_datetime']
+        anio = fecha[:10]
+            
+        if anio in conteo_fechas:
+            conteo_fechas[anio] += 1
+        else:
+            conteo_fechas[anio] = 1
+        
+        #ahora calculos promedios
+        tiempo_promedio = suma_duracion / num_trayectos
+        costo_promedio = suma_costo / num_trayectos
+        distancia_promedio = suma_distancia / num_trayectos
+        costo_peajes_promedio = suma_peajes / num_trayectos
+        propinas_promedio = suma_propinas / num_trayectos
+        
+        #Número y cantidad de pasajeros más frecuente en los trayectos.
+        
+        
+        
+                
+            
+            
+            
+            
+        
+        
 
 
 def req_3(catalog):
