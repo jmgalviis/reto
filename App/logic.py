@@ -134,6 +134,9 @@ def calc_dist(taxi):
     lon_2 = m.radians(float(taxi['dropoff_longitude']))
     lat_2 = m.radians(float(taxi['dropoff_latitude']))
     
+    return lat_distance(lon_1, lat_1, lon_2, lat_2)
+
+def lat_distance(lon_1, lat_1, lon_2, lat_2):
     a = m.sin((lat_2 - lat_1)/2)**2 + m.cos(lat_1) * m.cos(lat_2) * m.sin((lon_2 - lon_1)/2)**2
     c = 2 * m.asin(m.sqrt(a))
     d = 3959 * c
@@ -176,13 +179,63 @@ def req_3(catalog):
     pass
 
 
-def req_4(catalog):
+def req_4(catalog, filtro_costo:str, fecha_inicial:str, fecha_final:str):
     """
     Retorna el resultado del requerimiento 4
     """
-    # TODO: Modificar el requerimiento 4
-    pass
+    start_time = get_time()
+    
+    taxis = catalog['taxis']
+    neighborhoods = catalog['neighborhoods']
+    n_tray = {}
+    n_neigh = {}
+    mayor = True if filtro_costo == 'MAYOR' else False
+    
+    for i in range(lt.size(taxis)):
+        taxi = lt.get_element(taxis, i)
+        date = str(taxi['pickup_datetime']).split(" ")[0]
+        if date >= fecha_inicial and date <= fecha_final:
+            nbh_pair = get_neighborhood(neighborhoods, taxi)
+            if nbh_pair not in n_neigh:
+                n_neigh[nbh_pair] = taxi['total_amount']
+                n_tray[nbh_pair] = 1
+            else:
+                n_neigh[nbh_pair] += taxi['total_amount']
+                n_tray[nbh_pair] += 1
+    for key, value in n_neigh.items():
+        n_neigh[key] = value / n_tray[key]
+        
+    n_min_max = max(n_neigh.values()) if mayor else min(n_neigh.values())
+    index = list(n_neigh.values()).index(n_min_max)
+    neighs = list(n_neigh.keys())
+    neigh = neighs[index]
+        
+    end_time = delta_time(start_time, get_time())
+    
+    return end_time, filtro_costo, sum(list(n_tray.values())), (neigh[0], neigh[1], )
 
+
+def get_neighborhood(neighborhoods, taxi):
+    
+    lon_1 = m.radians(float(taxi['pickup_longitude']))
+    lat_1 = m.radians(float(taxi['pickup_latitude']))
+    lon_2 = m.radians(float(taxi['dropoff_longitude']))
+    lat_2 = m.radians(float(taxi['dropoff_latitude']))
+    nbh_p, d_p = None, 100000000000000
+    nbh_d, d_d = None, 100000000000000
+    for i in range(lt.size(neighborhoods)):
+        neighborhood = lt.get_element(neighborhoods, i)
+        lon_n = m.radians(float(neighborhood['longitude']))
+        lat_n = m.radians(float(neighborhood['longitude']))
+        distance_p = lat_distance(lon_1, lat_1, lon_n, lat_n)
+        distance_d = lat_distance(lon_2, lat_2, lon_n, lat_n)
+        if nbh_p is None or d_p > distance_p:
+            nbh_p, d_p = neighborhood, distance_p
+        if nbh_d is None or d_d > distance_d:
+            nbh_d, d_d = neighborhood, distance_d
+    
+    return nbh_p, nbh_d
+    
 
 def req_5(catalog):
     """

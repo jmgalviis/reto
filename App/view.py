@@ -34,8 +34,11 @@ def print_data(control, id):
     """
         Función que imprime un dato dado su ID
     """
-    #TODO: Realizar la función para imprimir un elemento
-    pass
+    print(f"Info del dato con ID '{id}':")
+    data = logic.get_data(control, id)
+    
+    print(f"Data: {data}")
+    
 
 def print_req_1(control):
     """
