@@ -26,7 +26,7 @@ def load_data(control):
     """
     Carga los datos
     """
-    data = logic.load_data(control, 'taxis-small.csv', 'nyc-neighborhoods.csv')
+    data = logic.load_data(control, 'taxis-large.csv', 'nyc-neighborhoods.csv')
     return data
 
 
@@ -57,8 +57,20 @@ def print_req_3(control):
     """
         Función que imprime la solución del Requerimiento 3 en consola
     """
-    # TODO: Imprimir el resultado del requerimiento 3
-    pass
+    print('Requerimiento 3 ---')
+    valor_min = input('Introduzca el coste total minimo del trayecto: ')
+    valor_max = input('Introduzca el coste total máximo del trayecto: ')
+    tiempo, total_trayectos, tiempo_promedio, precio_promedio, peajes_promedio, propina_promedio, pasa, fecha = logic.req_3(control, valor_min, valor_max)
+    
+    print('\nTotal de trayectos que cumplieron los filtros de precio: ' + str(total_trayectos))
+    print('Tiempo promedio: ' + str(tiempo_promedio) + ' minutos')
+    print('Coste total promedio: $' + str(precio_promedio))
+    print('Total pagado en peajes: $' + str(peajes_promedio))
+    print('Propina promedio: $' + str(propina_promedio))
+    print('Número y cantidad de pasajeros más fecuente: ' + pasa)
+    print('Fecha de finalización de trayecto más fecuente: ' + fecha)
+    
+    print(f'Tiempo transcurrido: {tiempo} [ms]\n')
 
 
 def print_req_4(control):

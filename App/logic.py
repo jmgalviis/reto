@@ -77,15 +77,58 @@ def req_2(catalog):
     """
     Retorna el resultado del requerimiento 2
     """
-    
+    pass
 
 
-def req_3(catalog):
+def req_3(catalog, valor_min, valor_max):
     """
     Retorna el resultado del requerimiento 3
     """
-    # TODO: Modificar el requerimiento 3
-    pass
+    tiempo = get_time()
+    
+    total_trayectos = 0
+    tiempo_promedio = 0
+    precio_promedio = 0
+    distancia_promedio = 0
+    peajes_promedio = 0
+    pasajeros = {}
+    propina_promedio = 0
+    fechas = {}
+    taxis = catalog['taxis']
+    for i in range(lt.size(taxis)):
+        taxi = lt.get_element(taxis, i)
+        pago = calc_cost(taxi)
+        
+        if pago >= float(valor_min) and pago <= float(valor_max):
+            total_trayectos += 1
+            tiempo_promedio += calc_time(taxi)
+            precio_promedio += calc_cost(taxi)
+            distancia_promedio += calc_dist(taxi)
+            peajes_promedio += calc_peaje(taxi)
+            p = taxi['passenger_count']
+            if p not in pasajeros:
+                pasajeros[p] = 1
+            else:
+                pasajeros[p] += 1
+            propina_promedio += calc_tip(taxi)
+            fecha = taxi['dropoff_datetime'].split(' ')[0]
+            if fecha not in fechas:
+                fechas[fecha] = 1
+            else:
+                fechas[fecha] += 1
+    
+    tiempo_promedio = round(tiempo_promedio / total_trayectos, 2)
+    precio_promedio = round(precio_promedio / total_trayectos, 2)
+    distancia_promedio = round(distancia_promedio / total_trayectos, 2)
+    peajes_promedio = round(peajes_promedio / total_trayectos, 2)
+    propina_promedio = round(propina_promedio / total_trayectos, 2)
+    pasa = get_min_max(pasajeros, True)
+    pasa = pasa + '-' + str(pasajeros[pasa])
+    fecha = get_min_max(fechas, True)
+    
+    tiempo = delta_time(tiempo, get_time())
+    
+    return tiempo, total_trayectos, tiempo_promedio, precio_promedio, peajes_promedio, propina_promedio, pasa, fecha
 
 
 def req_4(catalog):
