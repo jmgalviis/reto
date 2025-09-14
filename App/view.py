@@ -95,8 +95,23 @@ def print_req_5(control):
     """
         Función que imprime la solución del Requerimiento 5 en consola
     """
-    # TODO: Imprimir el resultado del requerimiento 5
-    pass
+    print("Requerimiento 5  ---")
+    filtro_costo = input("Filtro costo ('MAYOR' O 'MENOR'): ")
+    fecha_inicial = input("Fecha inicial (YYYY-MM-DD): ")
+    fecha_final = input("Fecha final (YYYY-MM-DD): ")
+    time_t, filtro_costo, t_tray, info = logic.req_5(control, filtro_costo, fecha_inicial, fecha_final)
+    
+    print(f'Número de trayectos que cumplieron el filtro de fechas: {t_tray}\n'\
+            f'Franja horaria con {filtro_costo.lower()} coste en promedio: {info[0]}\n'\
+                'Info de la franja horaria:\n'\
+                    f'Total de trayectos: {info[1]}\n'\
+                        f'Distancia promedio: {info[2]}\n'\
+                            f'Tiempo promedio: {info[3]}\n'\
+                                f'Cantidad promedio de pasajeros transportados: {info[4]}\n'\
+                                    f'Costo total del trayecto con mayor costo: {info[5][0]}\n'\
+                                        f'Costo total del trayecto con menor costo: {info[5][1]}\n')
+    
+    print(f'Tiempo transcurrido: {time_t} [ms]\n')
 
 
 def print_req_6(control):

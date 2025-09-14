@@ -138,6 +138,7 @@ def calc_dist(taxi):
     
     return lat_distance(lon_1, lat_1, lon_2, lat_2)
 
+
 def lat_distance(lon_1, lat_1, lon_2, lat_2):
     a = m.sin((lat_2 - lat_1)/2)**2 + m.cos(lat_1) * m.cos(lat_2) * m.sin((lon_2 - lon_1)/2)**2
     c = 2 * m.asin(m.sqrt(a))
@@ -196,7 +197,6 @@ def req_4(catalog, filtro_costo:str, fecha_inicial:str, fecha_final:str):
     n_cost = {}
     filtro_costo = 'MAYOR' if filtro_costo.lower().strip() == 'MAYOR'.lower() else 'MENOR'
     mayor = True if filtro_costo == 'MAYOR' else False
-    filtro_costo = 'MAYOR' if filtro_costo == 'MAYOR' else 'MENOR'
     
     for i in range(lt.size(taxis)):
         taxi = lt.get_element(taxis, i)
@@ -204,7 +204,7 @@ def req_4(catalog, filtro_costo:str, fecha_inicial:str, fecha_final:str):
         if date >= fecha_inicial and date <= fecha_final:
             nbh_pair = get_neighborhood(neighborhoods, taxi)
             
-            if nbh_pair not in n_neigh:
+            if nbh_pair not in n_neigh: # posible cambio por nbh_pair[0] or nbh_pair[1], tal que no importe el orden de la pareja
                 n_neigh[nbh_pair] = calc_cost(taxi)
                 n_distance[nbh_pair] = calc_dist(taxi)
                 n_time[nbh_pair] = calc_time(taxi)
@@ -220,21 +220,21 @@ def req_4(catalog, filtro_costo:str, fecha_inicial:str, fecha_final:str):
     for key, value in n_neigh.items():
         n_neigh[key] = value / n_tray[key]
         
-    n_min_max = max(n_neigh.values()) if mayor else min(n_neigh.values())
-    index = list(n_neigh.values()).index(n_min_max)
-    neighs = list(n_neigh.keys())
-    neigh = neighs[index]
+    neigh = get_min_max(n_neigh, mayor)
     
-    distance = round(n_distance[neigh]/n_tray[neigh], 2)
-    time = round(n_time[neigh]/n_tray[neigh], 2)
-    cost = round(n_cost[neigh]/n_tray[neigh], 2)
-    tray = round(n_tray[neigh]/n_tray[neigh], 2)
-        
+    tray = n_tray[neigh]
+    distance = round(n_distance[neigh]/tray, 2)
+    time = round(n_time[neigh]/tray, 2)
+    cost = round(n_cost[neigh]/tray, 2)
+    
+    info = neigh[0], neigh[1], distance, time, cost, tray
+
     end_time = delta_time(start_time, get_time())
     
-    return end_time, filtro_costo, sum(list(n_tray.values())), (neigh[0], neigh[1], distance, time, cost, tray)
+    return end_time, filtro_costo, sum(list(n_tray.values())), info
 
 
+# aux req_4 (tmb se usaron unas del req_1)
 def get_neighborhood(neighborhoods, taxi):
     
     lon_1 = m.radians(float(taxi['pickup_longitude']))
@@ -255,21 +255,84 @@ def get_neighborhood(neighborhoods, taxi):
             nbh_d, d_d = neighborhood, distance_d
     
     return nbh_p['neighborhood'], nbh_d['neighborhood']
-    
 
-def req_5(catalog):
+
+def get_min_max(diccionario, mayor):
+    n_min_max = max(diccionario.values()) if mayor else min(diccionario.values())
+    index = list(diccionario.values()).index(n_min_max)
+    neighs = list(diccionario.keys())
+    neigh = neighs[index]
+    return neigh
+# fin aux req_4
+
+def req_5(catalog, filtro_costo:str, fecha_inicial:str, fecha_final:str):
     """
     Retorna el resultado del requerimiento 5
     """
-    # TODO: Modificar el requerimiento 5
-    pass
+    start_time = get_time()
+    
+    taxis = catalog['taxis']
+    time_slot_cost = {}
+    time_slot_n = {}
+    time_slot_distance = {}
+    time_slot_time = {}
+    time_slot_pasajeros = {}
+    max_cost = {}
+    min_cost = {}
+    filtro_costo = 'MAYOR' if filtro_costo.lower().strip() == 'MAYOR'.lower() else 'MENOR'
+    mayor = True if filtro_costo == 'MAYOR' else False
+    
+    for i in range(lt.size(taxis)):
+        taxi = lt.get_element(taxis, i)
+        date, time = str(taxi['pickup_datetime']).split(" ")[0], str(taxi['pickup_datetime']).split(" ")[1]
+        
+        if date >= fecha_inicial and date <= fecha_final:
+            slot = time.split(":")[0]
+            p = calc_cost(taxi)
+            if slot not in time_slot_cost:
+                time_slot_cost[slot] = calc_cost(taxi)
+                time_slot_distance[slot] = calc_dist(taxi)
+                time_slot_time[slot] = calc_time(taxi)
+                time_slot_pasajeros[slot] = calc_pasajeros(taxi)
+                max_cost[slot] = p
+                min_cost[slot] = p
+                time_slot_n[slot] = 1
+            else:
+                time_slot_cost[slot] += calc_cost(taxi)
+                time_slot_distance[slot] += calc_dist(taxi)
+                time_slot_time[slot] += calc_time(taxi)
+                time_slot_pasajeros[slot] += calc_pasajeros(taxi)
+                max_cost[slot] = p if p > max_cost[slot] else max_cost[slot]
+                min_cost[slot] = p if p < min_cost[slot] else min_cost[slot]
+                time_slot_n[slot] += 1
+    
+    for key, value in time_slot_cost.items():
+        time_slot_cost[key] = value / time_slot_n[key]
+    
+    t = get_min_max(time_slot_cost, mayor)
+    
+    n = time_slot_n[t]
+    distance = round(time_slot_distance[t] / n, 2)
+    time_ = round(time_slot_time[t] / n, 2)
+    pasajeros = round(time_slot_pasajeros[t] / n, 2)
+    
+    str_ts = f'[{int(t)}, {int(t)+1 if t != 23 else 0})'
+    info = str_ts, n, distance, time_, pasajeros, (max_cost[t], min_cost[t])
+    
+    end_time = delta_time(start_time, get_time())
+    
+    return end_time, filtro_costo, sum(list(time_slot_n.values())), info
+
+# aux req_5 + algunas de req_1 y  req_4
+def calc_pasajeros(taxi):
+    return int(taxi['passenger_count'])
+# fin req_5
 
 def req_6(catalog):
     """
     Retorna el resultado del requerimiento 6
     """
-    # TODO: Modificar el requerimiento 6
-    pass
+    
 
 
 def req_7(catalog):
