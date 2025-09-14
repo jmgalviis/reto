@@ -52,6 +52,16 @@ def print_req_2(control):
     
     metodo_pago = input("Ingrese el método de pago (CREDIT_CARD, CASH, etc): ")
     resultados = logic.req_2(control, metodo_pago)
+    
+    print("Tiempo de ejecución (ms):", resultados["tiempo_ejecucion"])
+    print("Número de trayectos:", resultados["num_trayectos"])
+    print("Tiempo promedio (minutos):", resultados["tiempo_promedio"])
+    print("Costo promedio (USD):", resultados["costo_promedio"])
+    print("Distancia promedio (millas):", resultados["distancia_promedio"])
+    print("Peajes promedio (USD):", resultados["costo_peajes_promedio"])
+    print("Propinas promedio (USD):", resultados["propinas_promedio"])
+    print("Pasajeros más frecuente:", resultados["pasajeros_mas_frecuente"])
+    print("Fecha final más frecuente:", resultados["fecha_final_mas_frecuente"])
 
 
 def print_req_3(control):

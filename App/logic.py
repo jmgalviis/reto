@@ -159,16 +159,6 @@ def req_2(catalog, payment_type):
         "fecha_final_mas_frecuente": resultado_fecha
     }
 
-        
-        
-                
-            
-            
-            
-            
-        
-        
-
 
 def req_3(catalog):
     """
