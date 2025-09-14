@@ -125,15 +125,40 @@ def req_2(catalog, payment_type):
         else:
             conteo_fechas[anio] = 1
         
-        #ahora calculos promedios
-        tiempo_promedio = suma_duracion / num_trayectos
-        costo_promedio = suma_costo / num_trayectos
-        distancia_promedio = suma_distancia / num_trayectos
-        costo_peajes_promedio = suma_peajes / num_trayectos
-        propinas_promedio = suma_propinas / num_trayectos
+    #ahora calculos promedios
+    tiempo_promedio = suma_duracion / num_trayectos
+    costo_promedio = suma_costo / num_trayectos
+    distancia_promedio = suma_distancia / num_trayectos
+    costo_peajes_promedio = suma_peajes / num_trayectos
+    propinas_promedio = suma_propinas / num_trayectos
         
-        #Número y cantidad de pasajeros más frecuente en los trayectos.
-        
+    # encontrar pasajero más frecuente
+    pasajeros_mas_frecuente = max(conteo_pasajeros, key=conteo_pasajeros.get)
+    cantidad_pasajeros = conteo_pasajeros[pasajeros_mas_frecuente]
+    resultado_pasajeros = f"{pasajeros_mas_frecuente} -> {cantidad_pasajeros}"
+
+    # encontrar fecha más frecuente
+    fecha_mas_frecuente = max(conteo_fechas, key=conteo_fechas.get)
+    cantidad_fechas = conteo_fechas[fecha_mas_frecuente]
+    resultado_fecha = f"{fecha_mas_frecuente} -> {cantidad_fechas}"
+    
+    # medir tiempo final
+    tiempo_final = get_time()
+    tiempo_ejecucion = delta_time(tiempo_inicial, tiempo_final)
+
+    # retornar resultados
+    return {
+        "tiempo_ejecucion": tiempo_ejecucion,
+        "num_trayectos": num_trayectos,
+        "tiempo_promedio": tiempo_promedio,
+        "costo_promedio": costo_promedio,
+        "distancia_promedio": distancia_promedio,
+        "costo_peajes_promedio": costo_peajes_promedio,
+        "propinas_promedio": propinas_promedio,
+        "pasajeros_mas_frecuente": resultado_pasajeros,
+        "fecha_final_mas_frecuente": resultado_fecha
+    }
+
         
         
                 

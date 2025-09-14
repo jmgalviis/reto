@@ -49,8 +49,9 @@ def print_req_2(control):
     """
         Función que imprime la solución del Requerimiento 2 en consola
     """
-    # TODO: Imprimir el resultado del requerimiento 2
-    pass
+    
+    metodo_pago = input("Ingrese el método de pago (CREDIT_CARD, CASH, etc): ")
+    resultados = logic.req_2(control, metodo_pago)
 
 
 def print_req_3(control):
