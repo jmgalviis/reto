@@ -47,6 +47,8 @@ def load_neighborhoods(catalog, filename):
     filename = data_dir + filename
     input_file = csv.DictReader(open(filename, encoding='utf-8'), delimiter= ';')
     for line in input_file:
+        line['latitude'] = line['latitude'].replace(',', '.')
+        line['longitude'] = line['longitude'].replace(',', '.')
         lt.add_last(catalog['neighborhoods'], line)
     return lt.size(catalog['neighborhoods'])
 
@@ -243,8 +245,8 @@ def get_neighborhood(neighborhoods, taxi):
     nbh_d, d_d = None, 100000000000000
     for i in range(lt.size(neighborhoods)):
         neighborhood = lt.get_element(neighborhoods, i)
-        lon_n = m.radians(float(neighborhood['longitude'].replace(',', '.')))
-        lat_n = m.radians(float(neighborhood['latitude'].replace(',', '.')))
+        lon_n = m.radians(float(neighborhood['longitude']))
+        lat_n = m.radians(float(neighborhood['latitude']))
         distance_p = lat_distance(lon_1, lat_1, lon_n, lat_n)
         distance_d = lat_distance(lon_2, lat_2, lon_n, lat_n)
         if nbh_p is None or d_p > distance_p:
