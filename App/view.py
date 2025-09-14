@@ -118,8 +118,25 @@ def print_req_6(control):
     """
         Función que imprime la solución del Requerimiento 6 en consola
     """
-    # TODO: Imprimir el resultado del requerimiento 6
-    pass
+    print("Requerimiento 5  ---")
+    barrio = input("Barrio a buscar: ").title()
+    fecha_inicial = input("Fecha inicial (YYYY-MM-DD): ")
+    fecha_final = input("Fecha final (YYYY-MM-DD): ")
+    time_t, total_filtro, distancia, tiempo, barrio_mas, m_pago_return = logic.req_6(control, barrio, fecha_inicial, fecha_final)
+    
+    print(f'Número de trayectos que salieron del barrio \'{barrio}\': {total_filtro}\n'\
+            f'Distancia promedio: {distancia}\n'\
+                f'Duración promedio: {tiempo}\n'\
+                    f'Barrio más elegido como destino: {barrio_mas}\n')
+    
+    for key, value in m_pago_return.items():
+        n_tray, precio, mas_usado, mas_pago, tiempo_p = value
+        print(f'Para el método de pago {key}, se sabe que: \n'\
+                f'Se hicieron {n_tray} trayectos.\t El costo promedio de un trayecto es: ${precio}.\t'\
+                    f'{'Fue' if mas_pago else 'No fue'} el método de pago más usado.\n'\
+                        f'{'Fue' if mas_pago else 'No fue'} el método de pago que más recaudó.\tEn promedio, un trayecto se demoró {tiempo_p} minutos.\n')
+    
+    print(f'Tiempo transcurrido: {time_t} [ms]\n')
 
 
 def print_req_7(control):

@@ -99,72 +99,6 @@ def req_1(catalog, qt_pasajeros:str):
     
     return end_time, (n_tray, tiempo_prom, coste_prom, dist_prom, peaje_prom, met_pago, propina_prom)
 
-# aux req_1
-def calc_time(taxi):
-    time_1 = str(taxi['pickup_datetime'])
-    time_2 = str(taxi['dropoff_datetime'])
-    year_1, month_1, day_1 = tuple(time_1.split(' ')[0].split("-"))
-    year_1, month_1, day_1 = int(year_1), int(month_1), int(day_1)
-    year_2, month_2, day_2 = tuple(time_2.split(' ')[0].split("-"))
-    year_2, month_2, day_2 = int(year_2), int(month_2), int(day_2) 
-    
-    year_gap, month_gap, day_gap = year_2 - year_1, month_2 - month_1, day_2 - day_1
-    minutes_1 = HHMMSS_to_minutes(time_1.split(' ')[1])
-    minutes_2 = HHMMSS_to_minutes(time_2.split(' ')[1])
-    
-    if year_gap != 0 or month_gap != 0 or day_gap != 0:
-        minutes_2 = year_gap * 525960 + month_gap * 43200 + day_gap * 1440
-        
-    return minutes_2 - minutes_1
-
-
-def HHMMSS_to_minutes(time:str):
-    hours, minutes, seconds = tuple(time.split(':'))
-    hours, minutes, seconds = int(hours), int(minutes), int(seconds)
-    return hours*60 + minutes + seconds/60
-
-
-def calc_cost(taxi):
-    total_amount = float(taxi['total_amount'])
-    return total_amount
-
-
-def calc_dist(taxi):
-    
-    lon_1 = m.radians(float(taxi['pickup_longitude']))
-    lat_1 = m.radians(float(taxi['pickup_latitude']))
-    lon_2 = m.radians(float(taxi['dropoff_longitude']))
-    lat_2 = m.radians(float(taxi['dropoff_latitude']))
-    
-    return lat_distance(lon_1, lat_1, lon_2, lat_2)
-
-
-def lat_distance(lon_1, lat_1, lon_2, lat_2):
-    a = m.sin((lat_2 - lat_1)/2)**2 + m.cos(lat_1) * m.cos(lat_2) * m.sin((lon_2 - lon_1)/2)**2
-    c = 2 * m.asin(m.sqrt(a))
-    d = 3959 * c
-    return d
-
-
-def calc_peaje(taxi):
-    
-    peaje = float(taxi['tolls_amount'])
-    return peaje
-
-
-def add_method(taxi, methods):
-    method = taxi['payment_type']
-    if method not in methods:
-        methods[method] = 1
-    else:
-        methods[method] += 1
-    return methods
-
-
-def calc_tip(taxi):
-    tip = float(taxi['tip_amount'])
-    return tip
-# fin aux req_1
 
 def req_2(catalog):
     """
@@ -189,12 +123,12 @@ def req_4(catalog, filtro_costo:str, fecha_inicial:str, fecha_final:str):
     start_time = get_time()
     
     taxis = catalog['taxis']
-    neighborhoods = catalog['neighborhoods']
     n_tray = {}
     n_neigh = {}
     n_distance = {}
     n_time = {}
     n_cost = {}
+    total_filtro = 0
     filtro_costo = 'MAYOR' if filtro_costo.lower().strip() == 'MAYOR'.lower() else 'MENOR'
     mayor = True if filtro_costo == 'MAYOR' else False
     
@@ -202,7 +136,8 @@ def req_4(catalog, filtro_costo:str, fecha_inicial:str, fecha_final:str):
         taxi = lt.get_element(taxis, i)
         date = str(taxi['pickup_datetime']).split(" ")[0]
         if date >= fecha_inicial and date <= fecha_final:
-            nbh_pair = get_neighborhood(neighborhoods, taxi)
+            nbh_pair = get_neighborhood(catalog, taxi)
+            total_filtro += 1
             
             if nbh_pair not in n_neigh: # posible cambio por nbh_pair[0] or nbh_pair[1], tal que no importe el orden de la pareja
                 n_neigh[nbh_pair] = calc_cost(taxi)
@@ -231,39 +166,8 @@ def req_4(catalog, filtro_costo:str, fecha_inicial:str, fecha_final:str):
 
     end_time = delta_time(start_time, get_time())
     
-    return end_time, filtro_costo, sum(list(n_tray.values())), info
+    return end_time, filtro_costo, total_filtro, info
 
-
-# aux req_4 (tmb se usaron unas del req_1)
-def get_neighborhood(neighborhoods, taxi):
-    
-    lon_1 = m.radians(float(taxi['pickup_longitude']))
-    lat_1 = m.radians(float(taxi['pickup_latitude']))
-    lon_2 = m.radians(float(taxi['dropoff_longitude']))
-    lat_2 = m.radians(float(taxi['dropoff_latitude']))
-    nbh_p, d_p = None, 100000000000000 # neighborhood, distance from point to neighborhood "center"
-    nbh_d, d_d = None, 100000000000000
-    for i in range(lt.size(neighborhoods)):
-        neighborhood = lt.get_element(neighborhoods, i)
-        lon_n = m.radians(float(neighborhood['longitude']))
-        lat_n = m.radians(float(neighborhood['latitude']))
-        distance_p = lat_distance(lon_1, lat_1, lon_n, lat_n)
-        distance_d = lat_distance(lon_2, lat_2, lon_n, lat_n)
-        if nbh_p is None or d_p > distance_p:
-            nbh_p, d_p = neighborhood, distance_p
-        if nbh_d is None or d_d > distance_d:
-            nbh_d, d_d = neighborhood, distance_d
-    
-    return nbh_p['neighborhood'], nbh_d['neighborhood']
-
-
-def get_min_max(diccionario, mayor):
-    n_min_max = max(diccionario.values()) if mayor else min(diccionario.values())
-    index = list(diccionario.values()).index(n_min_max)
-    neighs = list(diccionario.keys())
-    neigh = neighs[index]
-    return neigh
-# fin aux req_4
 
 def req_5(catalog, filtro_costo:str, fecha_inicial:str, fecha_final:str):
     """
@@ -279,12 +183,14 @@ def req_5(catalog, filtro_costo:str, fecha_inicial:str, fecha_final:str):
     time_slot_pasajeros = {}
     max_cost = {}
     min_cost = {}
+    total_filtro = 0
     filtro_costo = 'MAYOR' if filtro_costo.lower().strip() == 'MAYOR'.lower() else 'MENOR'
     mayor = True if filtro_costo == 'MAYOR' else False
     
     for i in range(lt.size(taxis)):
         taxi = lt.get_element(taxis, i)
         date, time = str(taxi['pickup_datetime']).split(" ")[0], str(taxi['pickup_datetime']).split(" ")[1]
+        total_filtro += 1
         
         if date >= fecha_inicial and date <= fecha_final:
             slot = time.split(":")[0]
@@ -314,25 +220,83 @@ def req_5(catalog, filtro_costo:str, fecha_inicial:str, fecha_final:str):
     n = time_slot_n[t]
     distance = round(time_slot_distance[t] / n, 2)
     time_ = round(time_slot_time[t] / n, 2)
-    pasajeros = round(time_slot_pasajeros[t] / n, 2)
+    pasajeros = round(time_slot_pasajeros[t] / n)
     
     str_ts = f'[{int(t)}, {int(t)+1 if t != 23 else 0})'
     info = str_ts, n, distance, time_, pasajeros, (max_cost[t], min_cost[t])
     
     end_time = delta_time(start_time, get_time())
     
-    return end_time, filtro_costo, sum(list(time_slot_n.values())), info
+    return end_time, filtro_costo, total_filtro, info
 
-# aux req_5 + algunas de req_1 y  req_4
-def calc_pasajeros(taxi):
-    return int(taxi['passenger_count'])
-# fin req_5
 
-def req_6(catalog):
+def req_6(catalog, barrio:str, fecha_inicial:str, fecha_final:str):
     """
     Retorna el resultado del requerimiento 6
     """
+    start_time = get_time()
     
+    taxis = catalog['taxis']
+    total_filtro = 0
+    distancia = 0
+    tiempo = 0
+    n = 0
+    barrio_veces = {}
+    m_pago = {}
+    m_pago_precio = {}
+    m_pago_tiempo = {}
+    
+    for i in range(lt.size(taxis)):
+        taxi = lt.get_element(taxis, i)
+        date = str(taxi['pickup_datetime']).split(" ")[0]
+        
+        if date >= fecha_inicial and date <= fecha_final:
+            pickup, dropoff = get_neighborhood(catalog, taxi)
+            total_filtro += 1
+            
+            if pickup == barrio:
+                method = taxi['payment_type']
+                distancia += calc_dist(taxi)
+                tiempo += calc_time(taxi)
+                n += 1
+                if dropoff not in barrio_veces:
+                    barrio_veces[dropoff] = 1
+                else:
+                    barrio_veces[dropoff] += 1
+                
+                if method not in m_pago:
+                    m_pago[method] = 1
+                    m_pago_precio[method] = calc_dist(taxi)
+                    m_pago_tiempo[method] = calc_time(taxi)
+                else:
+                    m_pago[method] += 1
+                    m_pago_precio[method] += calc_dist(taxi)
+                    m_pago_tiempo[method] += calc_time(taxi)
+                    
+    for key in m_pago.keys():
+        i = m_pago[key]
+        m_pago_precio[key] = round(m_pago_precio[key] / i, 2)
+        m_pago_tiempo[key] = round(m_pago_tiempo[key] / i, 2)
+        
+    distancia /= n
+    tiempo /= n
+    m_pago_mas_pago = get_min_max(m_pago_precio, True)
+    barrio_mas = get_min_max(barrio_veces, True)
+    m_pago_mas_usado = get_min_max(m_pago, True)
+    m_pago_return = {}
+    
+    for key in m_pago.keys():
+        m_pago_return[key] = (
+            m_pago[key],
+            m_pago_precio[key],
+            True if key == m_pago_mas_usado else False,
+            True if key == m_pago_mas_pago else False,
+            m_pago_tiempo[key],
+        )
+    
+    end_time = delta_time(start_time, get_time())
+    
+    return end_time, total_filtro, distancia, tiempo, barrio_mas, m_pago_return
 
 
 def req_7(catalog):
@@ -349,6 +313,100 @@ def req_8(catalog):
     """
     # TODO: Modificar el requerimiento 8
     pass
+
+# Funciones auxiliares
+
+def calc_time(taxi):
+    time_1 = str(taxi['pickup_datetime'])
+    time_2 = str(taxi['dropoff_datetime'])
+    year_1, month_1, day_1 = tuple(time_1.split(' ')[0].split("-"))
+    year_1, month_1, day_1 = int(year_1), int(month_1), int(day_1)
+    year_2, month_2, day_2 = tuple(time_2.split(' ')[0].split("-"))
+    year_2, month_2, day_2 = int(year_2), int(month_2), int(day_2) 
+    
+    year_gap, month_gap, day_gap = year_2 - year_1, month_2 - month_1, day_2 - day_1
+    minutes_1 = HHMMSS_to_minutes(time_1.split(' ')[1])
+    minutes_2 = HHMMSS_to_minutes(time_2.split(' ')[1])
+    
+    if year_gap != 0 or month_gap != 0 or day_gap != 0:
+        minutes_2 = year_gap * 525960 + month_gap * 43200 + day_gap * 1440
+        
+    return minutes_2 - minutes_1
+
+def HHMMSS_to_minutes(time:str):
+    hours, minutes, seconds = tuple(time.split(':'))
+    hours, minutes, seconds = int(hours), int(minutes), int(seconds)
+    return hours*60 + minutes + seconds/60
+
+def calc_cost(taxi):
+    total_amount = float(taxi['total_amount'])
+    return total_amount
+
+def calc_dist(taxi):
+    
+    lon_1 = m.radians(float(taxi['pickup_longitude']))
+    lat_1 = m.radians(float(taxi['pickup_latitude']))
+    lon_2 = m.radians(float(taxi['dropoff_longitude']))
+    lat_2 = m.radians(float(taxi['dropoff_latitude']))
+    
+    return lat_distance(lon_1, lat_1, lon_2, lat_2)
+
+def lat_distance(lon_1, lat_1, lon_2, lat_2):
+    a = m.sin((lat_2 - lat_1)/2)**2 + m.cos(lat_1) * m.cos(lat_2) * m.sin((lon_2 - lon_1)/2)**2
+    c = 2 * m.asin(m.sqrt(a))
+    d = 3959 * c
+    return d
+
+def calc_peaje(taxi):
+    
+    peaje = float(taxi['tolls_amount'])
+    return peaje
+
+def add_method(taxi, methods):
+    method = taxi['payment_type']
+    if method not in methods:
+        methods[method] = 1
+    else:
+        methods[method] += 1
+    return methods
+
+def calc_tip(taxi):
+    tip = float(taxi['tip_amount'])
+    return tip
+
+def calc_pasajeros(taxi):
+    return int(taxi['passenger_count'])
+
+def get_neighborhood(catalog, taxi):
+    
+    neighborhoods = catalog['neighborhoods']
+    lon_1 = m.radians(float(taxi['pickup_longitude']))
+    lat_1 = m.radians(float(taxi['pickup_latitude']))
+    lon_2 = m.radians(float(taxi['dropoff_longitude']))
+    lat_2 = m.radians(float(taxi['dropoff_latitude']))
+    nbh_p, d_p = None, 100000000000000 # neighborhood, distance from point to neighborhood "center"
+    nbh_d, d_d = None, 100000000000000
+    for i in range(lt.size(neighborhoods)):
+        neighborhood = lt.get_element(neighborhoods, i)
+        lon_n = m.radians(float(neighborhood['longitude']))
+        lat_n = m.radians(float(neighborhood['latitude']))
+        distance_p = lat_distance(lon_1, lat_1, lon_n, lat_n)
+        distance_d = lat_distance(lon_2, lat_2, lon_n, lat_n)
+        if nbh_p is None or d_p > distance_p:
+            nbh_p, d_p = neighborhood, distance_p
+        if nbh_d is None or d_d > distance_d:
+            nbh_d, d_d = neighborhood, distance_d
+    
+    return nbh_p['neighborhood'], nbh_d['neighborhood']
+
+def get_min_max(diccionario, mayor):
+    n_min_max = max(diccionario.values()) if mayor else min(diccionario.values())
+    index = list(diccionario.values()).index(n_min_max)
+    neighs = list(diccionario.keys())
+    neigh = neighs[index]
+    return neigh
+
+# Fin funciones aux
 
 
 # Funciones para medir tiempos de ejecucion
