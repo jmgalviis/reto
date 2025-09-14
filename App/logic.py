@@ -91,41 +91,47 @@ def req_2(catalog, payment_type):
     suma_propinas = 0
     conteo_pasajeros = {}
     conteo_fechas = {}
-
+    
+     #comienzo ciclo con todos los valores de taxi
     for viaje in catalog['taxis']:
         
-        if viaje['payment_type'] != payment_type: #que es payment type?
+        if viaje['payment_type'] != payment_type: 
             continue
        
         num_trayectos += 1
             
-        segundos = viaje['dropoff_datetime'] - viaje['pickup_datetime']
-        minutos = segundos/60
+        segundos = viaje['dropoff_datetime'] - viaje['pickup_datetime']   #posible error
+        minutos = segundos/60       #posible error
         suma_duracion += minutos    #posible error
-            
+        
+        #agregamos a la suma distancia 
         suma_distancia += viaje['trip_distance']
-            
+        
+        #agregamos a la suma costo 
         suma_costo += viaje['total_amount']
             
+        #agregamos a la suma peajos 
         suma_peajes += viaje['tolls_amount']
-            
+        
+        #agregamos a la suma propinas 
         suma_propinas += viaje['tip_amount']
-            
+        
+        #para esto colocamos una variable de viaje['passenger_count']
         p = viaje['passenger_count']
-        if p in conteo_pasajeros:
-            conteo_pasajeros[p] += 1
+        if p in conteo_pasajeros:   #que pasa si esta
+            conteo_pasajeros[p] += 1  
         else:
-            conteo_pasajeros[p] = 1
+            conteo_pasajeros[p] = 1 #si no esta le colocamos uno
                 
-        fecha = viaje['dropoff_datetime']
-        anio = fecha[:10]
+        fecha = viaje['dropoff_datetime']   
+        anio = fecha[:10]   #aca cogemos los primeras 10 digitos
             
         if anio in conteo_fechas:
-            conteo_fechas[anio] += 1
+            conteo_fechas[anio] += 1  #que pasa si esta
         else:
-            conteo_fechas[anio] = 1
+            conteo_fechas[anio] = 1 #si no esta le colocamos uno
         
-    #ahora calculos promedios
+    #ahora calculamos los promedios dados en el requerimiento 2
     tiempo_promedio = suma_duracion / num_trayectos
     costo_promedio = suma_costo / num_trayectos
     distancia_promedio = suma_distancia / num_trayectos
@@ -137,16 +143,16 @@ def req_2(catalog, payment_type):
     cantidad_pasajeros = conteo_pasajeros[pasajeros_mas_frecuente]
     resultado_pasajeros = f"{pasajeros_mas_frecuente} -> {cantidad_pasajeros}"
 
-    # encontrar fecha más frecuente
+    # encontramos fecha más frecuente
     fecha_mas_frecuente = max(conteo_fechas, key=conteo_fechas.get)
     cantidad_fechas = conteo_fechas[fecha_mas_frecuente]
     resultado_fecha = f"{fecha_mas_frecuente} -> {cantidad_fechas}"
     
-    # medir tiempo final
+    # medimos tiempo final
     tiempo_final = get_time()
     tiempo_ejecucion = delta_time(tiempo_inicial, tiempo_final)
 
-    # retornar resultados
+    # retornamos  resultados en un solo paquete, es dceir un dict
     return {
         "tiempo_ejecucion": tiempo_ejecucion,
         "num_trayectos": num_trayectos,
