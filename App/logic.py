@@ -45,7 +45,7 @@ def load_taxi(catalog, filename):
 
 def load_neighborhoods(catalog, filename):
     filename = data_dir + filename
-    input_file = csv.DictReader(open(filename, encoding='utf-8'))
+    input_file = csv.DictReader(open(filename, encoding='utf-8'), delimiter= ';')
     for line in input_file:
         lt.add_last(catalog['neighborhoods'], line)
     return lt.size(catalog['neighborhoods'])
@@ -192,13 +192,16 @@ def req_4(catalog, filtro_costo:str, fecha_inicial:str, fecha_final:str):
     n_distance = {}
     n_time = {}
     n_cost = {}
+    filtro_costo = 'MAYOR' if filtro_costo.lower().strip() == 'MAYOR'.lower() else 'MENOR'
     mayor = True if filtro_costo == 'MAYOR' else False
+    filtro_costo = 'MAYOR' if filtro_costo == 'MAYOR' else 'MENOR'
     
     for i in range(lt.size(taxis)):
         taxi = lt.get_element(taxis, i)
         date = str(taxi['pickup_datetime']).split(" ")[0]
         if date >= fecha_inicial and date <= fecha_final:
             nbh_pair = get_neighborhood(neighborhoods, taxi)
+            
             if nbh_pair not in n_neigh:
                 n_neigh[nbh_pair] = calc_cost(taxi)
                 n_distance[nbh_pair] = calc_dist(taxi)
@@ -209,7 +212,7 @@ def req_4(catalog, filtro_costo:str, fecha_inicial:str, fecha_final:str):
                 n_neigh[nbh_pair] += calc_cost(taxi)
                 n_distance[nbh_pair] += calc_dist(taxi)
                 n_time[nbh_pair] += calc_time(taxi)
-                n_cost[nbh_pair] = calc_cost(taxi)
+                n_cost[nbh_pair] += calc_cost(taxi)
                 n_tray[nbh_pair] += 1
     
     for key, value in n_neigh.items():
@@ -240,8 +243,8 @@ def get_neighborhood(neighborhoods, taxi):
     nbh_d, d_d = None, 100000000000000
     for i in range(lt.size(neighborhoods)):
         neighborhood = lt.get_element(neighborhoods, i)
-        lon_n = m.radians(float(neighborhood['longitude']))
-        lat_n = m.radians(float(neighborhood['longitude']))
+        lon_n = m.radians(float(neighborhood['longitude'].replace(',', '.')))
+        lat_n = m.radians(float(neighborhood['latitude'].replace(',', '.')))
         distance_p = lat_distance(lon_1, lat_1, lon_n, lat_n)
         distance_d = lat_distance(lon_2, lat_2, lon_n, lat_n)
         if nbh_p is None or d_p > distance_p:
@@ -249,7 +252,7 @@ def get_neighborhood(neighborhoods, taxi):
         if nbh_d is None or d_d > distance_d:
             nbh_d, d_d = neighborhood, distance_d
     
-    return nbh_p, nbh_d
+    return nbh_p['neighborhood'], nbh_d['neighborhood']
     
 
 def req_5(catalog):

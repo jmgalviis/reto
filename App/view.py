@@ -46,12 +46,12 @@ def print_req_1(control):
     """
     print("Requerimiento 1  ---")
     qt_pasajeros = input("Cantidad de pasajeros: ")
-    tiempo_t, info = logic.req_1(control, qt_pasajeros)
-    print(f"Trayectos hechos: {info[0]}; tiempo promedio por viaje: {info[1]}; " \
-            f"coste promedio por viaje: {info[2]}; distancia promedio por viaje: {info[3]}; promedio gastado en peajes: {info[4]}; " \
-              f"método de pago más utilizado: {info[5]}; promedio de propina dada: {info[6]}")
+    time_t, info = logic.req_1(control, qt_pasajeros)
+    print(f"Trayectos hechos: {info[0]}\nTiempo promedio por viaje: {info[1]}\n " \
+            f"Coste promedio por viaje: {info[2]}\nDistancia promedio por viaje: {info[3]}\nPromedio gastado en peajes: {info[4]}\n" \
+              f"Método de pago más utilizado: {info[5]}\nPromedio de propina dada: {info[6]}\n")
     
-    print(f'Tiempo transcurrido: {tiempo_t} [ms]')
+    print(f'Tiempo transcurrido: {time_t} [ms]\n')
 
 
 def print_req_2(control):
@@ -74,8 +74,21 @@ def print_req_4(control):
     """
         Función que imprime la solución del Requerimiento 4 en consola
     """
-    # TODO: Imprimir el resultado del requerimiento 4
-    pass
+    print("Requerimiento 4  ---")
+    filtro_costo = input("Filtro costo ('MAYOR' O 'MENOR'): ")
+    fecha_inicial = input("Fecha inicial (YYYY-MM-DD): ")
+    fecha_final = input("Fecha final (YYYY-MM-DD): ")
+    time_t, filtro_costo, t_tray, info = logic.req_4(control, filtro_costo, fecha_inicial, fecha_final)
+    
+    print(f'Número de trayectos que cumplieron el filtro de fechas: {t_tray}\n'\
+            f'Pareja de vecindarios con {filtro_costo.lower()} coste en promedio: {info[0]}-{info[1]}\n'\
+                'Info entre ambos barrios:\n'\
+                    f'Distancia promedio: {info[2]}\n'\
+                        f'Tiempo promedio: {info[3]}\n'\
+                            f'Coste promedio: {info[4]}\n'\
+                                f'Total de trayectos: {info[5]}\n')
+    
+    print(f'Tiempo transcurrido: {time_t} [ms]\n')
 
 
 def print_req_5(control):
