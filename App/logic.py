@@ -189,6 +189,9 @@ def req_4(catalog, filtro_costo:str, fecha_inicial:str, fecha_final:str):
     neighborhoods = catalog['neighborhoods']
     n_tray = {}
     n_neigh = {}
+    n_distance = {}
+    n_time = {}
+    n_cost = {}
     mayor = True if filtro_costo == 'MAYOR' else False
     
     for i in range(lt.size(taxis)):
@@ -197,11 +200,18 @@ def req_4(catalog, filtro_costo:str, fecha_inicial:str, fecha_final:str):
         if date >= fecha_inicial and date <= fecha_final:
             nbh_pair = get_neighborhood(neighborhoods, taxi)
             if nbh_pair not in n_neigh:
-                n_neigh[nbh_pair] = taxi['total_amount']
+                n_neigh[nbh_pair] = calc_cost(taxi)
+                n_distance[nbh_pair] = calc_dist(taxi)
+                n_time[nbh_pair] = calc_time(taxi)
+                n_cost[nbh_pair] = calc_cost(taxi)
                 n_tray[nbh_pair] = 1
             else:
-                n_neigh[nbh_pair] += taxi['total_amount']
+                n_neigh[nbh_pair] += calc_cost(taxi)
+                n_distance[nbh_pair] += calc_dist(taxi)
+                n_time[nbh_pair] += calc_time(taxi)
+                n_cost[nbh_pair] = calc_cost(taxi)
                 n_tray[nbh_pair] += 1
+    
     for key, value in n_neigh.items():
         n_neigh[key] = value / n_tray[key]
         
@@ -209,10 +219,15 @@ def req_4(catalog, filtro_costo:str, fecha_inicial:str, fecha_final:str):
     index = list(n_neigh.values()).index(n_min_max)
     neighs = list(n_neigh.keys())
     neigh = neighs[index]
+    
+    distance = round(n_distance[neigh]/n_tray[neigh], 2)
+    time = round(n_time[neigh]/n_tray[neigh], 2)
+    cost = round(n_cost[neigh]/n_tray[neigh], 2)
+    tray = round(n_tray[neigh]/n_tray[neigh], 2)
         
     end_time = delta_time(start_time, get_time())
     
-    return end_time, filtro_costo, sum(list(n_tray.values())), (neigh[0], neigh[1], )
+    return end_time, filtro_costo, sum(list(n_tray.values())), (neigh[0], neigh[1], distance, time, cost, tray)
 
 
 def get_neighborhood(neighborhoods, taxi):
@@ -221,7 +236,7 @@ def get_neighborhood(neighborhoods, taxi):
     lat_1 = m.radians(float(taxi['pickup_latitude']))
     lon_2 = m.radians(float(taxi['dropoff_longitude']))
     lat_2 = m.radians(float(taxi['dropoff_latitude']))
-    nbh_p, d_p = None, 100000000000000
+    nbh_p, d_p = None, 100000000000000 # neighborhood, distance from point to neighborhood "center"
     nbh_d, d_d = None, 100000000000000
     for i in range(lt.size(neighborhoods)):
         neighborhood = lt.get_element(neighborhoods, i)
