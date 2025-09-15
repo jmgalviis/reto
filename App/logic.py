@@ -72,6 +72,7 @@ def req_1(catalog):
     # TODO: Modificar el requerimiento 1
     pass
 
+from datetime import datetime
 
 def req_2(catalog, payment_type):
     """
@@ -99,10 +100,13 @@ def req_2(catalog, payment_type):
             continue
        
         num_trayectos += 1
-            
-        segundos = viaje['dropoff_datetime'] - viaje['pickup_datetime']   #posible error
-        minutos = segundos/60       #posible error
-        suma_duracion += minutos    #posible error
+         
+        #aca entra el import datetime debido a que dropoff_datetime y pickup_datetime es un string, hay que sacar las horas, minutos y segundos
+        inicio = datetime.strptime(viaje['pickup_datetime'], "%Y-%m-%d %H:%M:%S")
+        fin = datetime.strptime(viaje['dropoff_datetime'], "%Y-%m-%d %H:%M:%S")
+        resultado = fin - inicio
+        minutos = (resultado).total_seconds() / 60
+        suma_duracion += minutos
         
         #agregamos a la suma distancia 
         suma_distancia += viaje['trip_distance']
