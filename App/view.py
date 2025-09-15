@@ -34,15 +34,24 @@ def print_data(control, id):
     """
         Función que imprime un dato dado su ID
     """
-    #TODO: Realizar la función para imprimir un elemento
-    pass
+    print(f"Info del dato con ID '{id}':")
+    data = logic.get_data(control, id)
+    
+    print(f"Data: {data}")
+    
 
 def print_req_1(control):
     """
         Función que imprime la solución del Requerimiento 1 en consola
     """
-    # TODO: Imprimir el resultado del requerimiento 1
-    pass
+    print("Requerimiento 1  ---")
+    qt_pasajeros = input("Cantidad de pasajeros: ")
+    time_t, info = logic.req_1(control, qt_pasajeros)
+    print(f"Trayectos hechos: {info[0]}\nTiempo promedio por viaje: {info[1]} minutos\n" \
+            f"Coste promedio por viaje: ${info[2]}\nDistancia promedio por viaje: {info[3]} millas\nPromedio gastado en peajes: ${info[4]}\n" \
+              f"Método de pago más utilizado: {info[5]}\nPromedio de propina dada: ${info[6]}\n")
+    
+    print(f'Tiempo transcurrido: {time_t} [ms]\n')
 
 
 def print_req_2(control):
@@ -65,24 +74,69 @@ def print_req_4(control):
     """
         Función que imprime la solución del Requerimiento 4 en consola
     """
-    # TODO: Imprimir el resultado del requerimiento 4
-    pass
+    print("Requerimiento 4  ---")
+    filtro_costo = input("Filtro costo ('MAYOR' O 'MENOR'): ")
+    fecha_inicial = input("Fecha inicial (YYYY-MM-DD): ")
+    fecha_final = input("Fecha final (YYYY-MM-DD): ")
+    time_t, filtro_costo, t_tray, info = logic.req_4(control, filtro_costo, fecha_inicial, fecha_final)
+    
+    print(f'Número de trayectos que cumplieron el filtro de fechas: {t_tray}\n'\
+            f'Pareja de vecindarios con {filtro_costo.lower()} coste en promedio: ${info[0]}-{info[1]}\n'\
+                'Info entre ambos barrios:\n'\
+                    f'Distancia promedio: {info[2]} millas\n'\
+                        f'Tiempo promedio: {info[3]} minutos\n'\
+                            f'Coste promedio: ${info[4]}\n'\
+                                f'Total de trayectos: {info[5]}\n')
+    
+    print(f'Tiempo transcurrido: {time_t} [ms]\n')
 
 
 def print_req_5(control):
     """
         Función que imprime la solución del Requerimiento 5 en consola
     """
-    # TODO: Imprimir el resultado del requerimiento 5
-    pass
+    print("Requerimiento 5  ---")
+    filtro_costo = input("Filtro costo ('MAYOR' O 'MENOR'): ")
+    fecha_inicial = input("Fecha inicial (YYYY-MM-DD): ")
+    fecha_final = input("Fecha final (YYYY-MM-DD): ")
+    time_t, filtro_costo, t_tray, info = logic.req_5(control, filtro_costo, fecha_inicial, fecha_final)
+    
+    print(f'Número de trayectos que cumplieron el filtro de fechas: {t_tray}\n'\
+            f'Franja horaria con {filtro_costo.lower()} coste en promedio: {info[0]}\n'\
+                'Info de la franja horaria:\n'\
+                    f'Total de trayectos: {info[1]}\n'\
+                        f'Distancia promedio: {info[2]} millas\n'\
+                            f'Tiempo promedio: {info[3]} minutos\n'\
+                                f'Cantidad promedio de pasajeros transportados: {info[4]}\n'\
+                                    f'Costo total del trayecto con mayor costo: ${info[5][0]}\n'\
+                                        f'Costo total del trayecto con menor costo: ${info[5][1]}\n')
+    
+    print(f'Tiempo transcurrido: {time_t} [ms]\n')
 
 
 def print_req_6(control):
     """
         Función que imprime la solución del Requerimiento 6 en consola
     """
-    # TODO: Imprimir el resultado del requerimiento 6
-    pass
+    print("Requerimiento 5  ---")
+    barrio = input("Barrio a buscar: ").title()
+    fecha_inicial = input("Fecha inicial (YYYY-MM-DD): ")
+    fecha_final = input("Fecha final (YYYY-MM-DD): ")
+    time_t, total_filtro, distancia, tiempo, barrio_mas, m_pago_return = logic.req_6(control, barrio, fecha_inicial, fecha_final)
+    
+    print(f'Número de trayectos que salieron del barrio \'{barrio}\': {total_filtro}\n'\
+            f'Distancia promedio: {distancia} millas\n'\
+                f'Duración promedio: {tiempo} minutos\n'\
+                    f'Barrio más elegido como destino: {barrio_mas}\n')
+    
+    for key, value in m_pago_return.items():
+        n_tray, precio, mas_usado, mas_pago, tiempo_p = value
+        print(f'Para el método de pago {key}, se sabe que: \n'\
+                f'Se hicieron {n_tray} trayectos.\t El costo promedio de un trayecto es: ${precio}.\t'\
+                    f'{'Fue' if mas_usado else 'No fue'} el método de pago más usado.\n'\
+                        f'{'Fue' if mas_pago else 'No fue'} el método de pago que más recaudó.\tEn promedio, un trayecto se demoró {tiempo_p} minutos.\n')
+    
+    print(f'Tiempo transcurrido: {time_t} [ms]\n')
 
 
 def print_req_7(control):
