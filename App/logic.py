@@ -34,14 +34,6 @@ def new_logic():
     catalog['taxis'] = lt.new_list()
     catalog['neighborhoods'] = lt.new_list()
     return catalog
-    catalog = {
-        "taxis": None,
-        "neighborhoods": None
-    }
-    
-    catalog['taxis'] = lt.new_list()
-    catalog['neighborhoods'] = lt.new_list()
-    return catalog
 
 
 # Funciones para la carga de datos
