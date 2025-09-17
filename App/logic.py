@@ -130,9 +130,8 @@ def req_2(catalog, payment_type):
     conteo_fechas = {}
     
      #comienzo ciclo con todos los valores de taxi
-    for viaje in catalog['taxis']:
-        
-        if viaje['payment_type'] != payment_type: 
+    for viaje in catalog['taxis']['elements']:
+        if viaje['payment_type'] != payment_type:
             continue
        
         num_trayectos += 1
@@ -143,18 +142,12 @@ def req_2(catalog, payment_type):
         resultado = fin - inicio
         minutos = (resultado).total_seconds() / 60
         suma_duracion += minutos
-        
-        #agregamos a la suma distancia 
-        suma_distancia += viaje['trip_distance']
-        
-        #agregamos a la suma costo 
-        suma_costo += viaje['total_amount']
-            
-        #agregamos a la suma peajos 
-        suma_peajes += viaje['tolls_amount']
-        
-        #agregamos a la suma propinas 
-        suma_propinas += viaje['tip_amount']
+
+        suma_distancia += float(viaje['trip_distance'])
+        suma_costo += float(viaje['total_amount'])
+        suma_peajes += float(viaje['tolls_amount'])
+        suma_propinas += float(viaje['tip_amount'])
+
         
         #para esto colocamos una variable de viaje['passenger_count']
         p = viaje['passenger_count']
